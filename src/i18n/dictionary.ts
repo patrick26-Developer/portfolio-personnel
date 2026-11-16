@@ -16,11 +16,16 @@ const dictionary = {
       contact: "Contact",
       downloadCv: "Télécharger le CV",
       openMenu: "Ouvrir le menu",
+      letsTalk: "Discutons",
     },
     hero: {
       badge: "Disponible pour de nouvelles opportunités",
       ctaContact: "Discutons de votre projet",
       downloadCv: "Télécharger le CV",
+      available: "Disponible",
+    },
+    stack: {
+      label: "Les technologies de mon quotidien",
     },
     projects: {
       eyebrow: "Projets",
@@ -137,9 +142,23 @@ const dictionary = {
       readyDescription:
         "Échangeons sur votre projet ou votre besoin en recrutement.",
       emailMe: "M'écrire un email",
+      reachDirectly: "Ou contactez-moi directement",
+      call: "Appeler",
     },
     footer: {
       rightsReserved: "Tous droits réservés.",
+      backToTop: "Retour en haut",
+      designedBy: "Conçu & développé par",
+    },
+    palette: {
+      label: "Palette de couleurs",
+      names: {
+        marine: "Marine",
+        ember: "Braise",
+        forest: "Forêt",
+        bordeaux: "Bordeaux",
+        graphite: "Graphite",
+      },
     },
     common: {
       capturePending: "Capture à venir",
@@ -161,11 +180,16 @@ const dictionary = {
       contact: "Contact",
       downloadCv: "Download CV",
       openMenu: "Open menu",
+      letsTalk: "Let's talk",
     },
     hero: {
       badge: "Available for new opportunities",
       ctaContact: "Let's talk about your project",
       downloadCv: "Download CV",
+      available: "Available",
+    },
+    stack: {
+      label: "Technologies I work with every day",
     },
     projects: {
       eyebrow: "Projects",
@@ -279,9 +303,23 @@ const dictionary = {
       readyToCollaborate: "Ready to collaborate?",
       readyDescription: "Let's talk about your project or hiring needs.",
       emailMe: "Email me",
+      reachDirectly: "Or reach me directly",
+      call: "Call",
     },
     footer: {
       rightsReserved: "All rights reserved.",
+      backToTop: "Back to top",
+      designedBy: "Designed & built by",
+    },
+    palette: {
+      label: "Color palette",
+      names: {
+        marine: "Navy",
+        ember: "Ember",
+        forest: "Forest",
+        bordeaux: "Burgundy",
+        graphite: "Graphite",
+      },
     },
     common: {
       capturePending: "Screenshot coming soon",

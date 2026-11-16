@@ -1,18 +1,9 @@
 "use client";
 
-import { ExternalLink, Github } from "lucide-react";
+import { ArrowUpRight, Github, Plus } from "lucide-react";
 import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
+
 import { BrowserFrame } from "@/components/ui/browser-frame";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Carousel,
   CarouselContent,
@@ -20,6 +11,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { CtaButton } from "@/components/ui/cta-button";
 import {
   Dialog,
   DialogContent,
@@ -28,10 +20,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
+import { StatusPill } from "@/components/ui/status-pill";
+import { TechTag } from "@/components/ui/tech-tag";
 import type { FeaturedProject } from "@/data/projects";
 import { useT } from "@/i18n/dictionary";
 import { useL } from "@/i18n/language-provider";
-import { TechIcon } from "@/lib/tech-icons";
 
 function initialsOf(title: string) {
   return (
@@ -45,7 +39,13 @@ function initialsOf(title: string) {
   );
 }
 
-export function ProjectCard({ project }: { project: FeaturedProject }) {
+export function ProjectCard({
+  project,
+  index,
+}: {
+  project: FeaturedProject;
+  index?: number;
+}) {
   const t = useT();
   const l = useL();
   const title = l(project.title);
@@ -53,7 +53,7 @@ export function ProjectCard({ project }: { project: FeaturedProject }) {
 
   return (
     <Dialog>
-      <Card className="h-full pt-0 transition-shadow hover:shadow-lg hover:shadow-foreground/5">
+      <SpotlightCard className="h-full p-3">
         <BrowserFrame
           url={project.liveUrl}
           cover={project.cover}
@@ -61,18 +61,21 @@ export function ProjectCard({ project }: { project: FeaturedProject }) {
           initials={initials}
         />
 
-        <CardHeader className="mt-2 gap-2 px-5">
+        <div className="flex flex-1 flex-col px-3 pt-6 pb-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{t.categories[project.category]}</Badge>
-            <Badge
-              variant="outline"
-              className="border-emerald-600/30 text-emerald-700 dark:text-emerald-400"
-            >
-              <span className="mr-1 size-1.5 rounded-full bg-emerald-500" />
+            {index !== undefined && (
+              <span className="font-mono text-xs text-primary">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            )}
+            <span className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+              {t.categories[project.category]}
+            </span>
+            <StatusPill tone="live" className="ml-auto">
               {t.projectStatus[project.status]}
-            </Badge>
+            </StatusPill>
             {project.mobileLogo && (
-              <span className="ml-auto flex size-6 items-center justify-center overflow-hidden rounded-full ring-1 ring-border">
+              <span className="flex size-6 items-center justify-center overflow-hidden rounded-full ring-1 ring-foreground/10">
                 <Image
                   src={project.mobileLogo}
                   alt="Logo application mobile"
@@ -83,77 +86,71 @@ export function ProjectCard({ project }: { project: FeaturedProject }) {
               </span>
             )}
           </div>
-          <CardTitle className="text-lg">{title}</CardTitle>
-          <CardDescription>{l(project.tagline)}</CardDescription>
-        </CardHeader>
 
-        <CardContent className="px-5">
-          <div className="flex flex-wrap gap-1.5">
-            {project.tech.slice(0, 4).map((t) => (
-              <Badge
-                key={t}
-                variant="outline"
-                className="text-muted-foreground"
-              >
-                <TechIcon label={t} className="size-3.5" />
-                {t}
-              </Badge>
+          <h3 className="mt-4 text-2xl font-semibold sm:text-[1.7rem]">
+            {title}
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {l(project.tagline)}
+          </p>
+
+          <div className="mt-5 flex flex-wrap gap-1.5">
+            {project.tech.slice(0, 4).map((tech) => (
+              <TechTag key={tech} label={tech} />
             ))}
             {project.tech.length > 4 && (
-              <Badge variant="outline" className="text-muted-foreground">
-                +{project.tech.length - 4}
-              </Badge>
+              <TechTag label={`+${project.tech.length - 4}`} withIcon={false} />
             )}
           </div>
-        </CardContent>
 
-        <CardFooter className="gap-2 px-5">
-          <Button
-            size="sm"
-            className="flex-1"
-            nativeButton={false}
-            render={
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            {t.projects.viewSite}
-            <ExternalLink className="size-3.5" />
-          </Button>
-          <DialogTrigger
-            render={
-              <Button variant="outline" size="sm">
-                {t.projects.details}
-              </Button>
-            }
-          />
-        </CardFooter>
-      </Card>
-
-      <DialogContent className="max-w-lg sm:max-w-xl">
-        <DialogHeader>
-          <div className="mb-1 flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{t.categories[project.category]}</Badge>
-            <Badge
-              variant="outline"
-              className="border-emerald-600/30 text-emerald-700 dark:text-emerald-400"
+          <div className="mt-auto flex items-center gap-2 pt-7">
+            <CtaButton
+              size="sm"
+              nativeButton={false}
+              render={
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
             >
-              <span className="mr-1 size-1.5 rounded-full bg-emerald-500" />
+              {t.projects.viewSite}
+              <ArrowUpRight className="transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
+            </CtaButton>
+            <DialogTrigger
+              render={
+                <CtaButton variant="glass" size="sm">
+                  <Plus className="transition-transform duration-300 group-hover/cta:rotate-90" />
+                  {t.projects.details}
+                </CtaButton>
+              }
+            />
+          </div>
+        </div>
+      </SpotlightCard>
+
+      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+              {t.categories[project.category]}
+            </span>
+            <StatusPill tone="live">
               {t.projectStatus[project.status]}
               {project.year ? ` · ${project.year}` : ""}
-            </Badge>
+            </StatusPill>
           </div>
-          <DialogTitle className="text-xl">{title}</DialogTitle>
-          <DialogDescription>{l(project.description)}</DialogDescription>
+          <DialogTitle className="font-heading text-2xl">{title}</DialogTitle>
+          <DialogDescription className="leading-relaxed">
+            {l(project.description)}
+          </DialogDescription>
         </DialogHeader>
 
         {project.screens && project.screens.length > 0 && (
           <div className="space-y-2">
             {project.mobileScreens && (
-              <p className="text-xs font-medium text-muted-foreground">
+              <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
                 {t.projects.previewWeb}
               </p>
             )}
@@ -161,7 +158,7 @@ export function ProjectCard({ project }: { project: FeaturedProject }) {
               <CarouselContent>
                 {project.screens.map((src) => (
                   <CarouselItem key={src}>
-                    <div className="overflow-hidden rounded-lg ring-1 ring-border">
+                    <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
                       <Image
                         src={src}
                         alt={title}
@@ -185,14 +182,14 @@ export function ProjectCard({ project }: { project: FeaturedProject }) {
 
         {project.mobileScreens && project.mobileScreens.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
               {t.projects.previewMobile}
             </p>
             <Carousel className="px-8">
               <CarouselContent>
                 {project.mobileScreens.map((src) => (
                   <CarouselItem key={src} className="basis-1/2 sm:basis-1/3">
-                    <div className="overflow-hidden rounded-xl ring-1 ring-border">
+                    <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
                       <Image
                         src={src}
                         alt={`${title} — mobile`}
@@ -214,31 +211,25 @@ export function ProjectCard({ project }: { project: FeaturedProject }) {
           </div>
         )}
 
-        <div className="flex flex-wrap gap-1.5">
-          {project.tech.map((tech) => (
-            <Badge
-              key={tech}
-              variant="outline"
-              className="text-muted-foreground"
-            >
-              {tech}
-            </Badge>
-          ))}
-        </div>
-
         {project.achievements && project.achievements.length > 0 && (
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
+          <ul className="space-y-2 rounded-xl bg-foreground/[0.03] p-4 text-sm text-muted-foreground ring-1 ring-foreground/8">
             {project.achievements.map((a) => (
-              <li key={a.fr} className="flex gap-2">
-                <span className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
+              <li key={a.fr} className="flex gap-2.5">
+                <span className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-primary" />
                 {l(a)}
               </li>
             ))}
           </ul>
         )}
 
+        <div className="flex flex-wrap gap-1.5">
+          {project.tech.map((tech) => (
+            <TechTag key={tech} label={tech} />
+          ))}
+        </div>
+
         <div className="flex gap-2 pt-2">
-          <Button
+          <CtaButton
             className="flex-1"
             nativeButton={false}
             render={
@@ -250,11 +241,11 @@ export function ProjectCard({ project }: { project: FeaturedProject }) {
             }
           >
             {t.projects.viewSite}
-            <ExternalLink className="size-4" />
-          </Button>
+            <ArrowUpRight />
+          </CtaButton>
           {project.repoUrl && (
-            <Button
-              variant="outline"
+            <CtaButton
+              variant="glass"
               nativeButton={false}
               render={
                 <a
@@ -264,9 +255,9 @@ export function ProjectCard({ project }: { project: FeaturedProject }) {
                 />
               }
             >
-              <Github className="size-4" />
+              <Github />
               {t.projects.code}
-            </Button>
+            </CtaButton>
           )}
         </div>
       </DialogContent>

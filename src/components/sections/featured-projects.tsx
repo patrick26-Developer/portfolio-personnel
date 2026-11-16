@@ -1,6 +1,6 @@
 "use client";
 
-import { PeekCarousel } from "@/components/ui/peek-carousel";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { ProjectCard } from "@/components/ui/project-card";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { featuredProjects } from "@/data/projects";
@@ -10,22 +10,22 @@ export function FeaturedProjects() {
   const t = useT();
 
   return (
-    <section id="projets" className="px-4 py-20 sm:px-6 sm:py-28">
+    <section id="projets" className="px-4 py-24 sm:px-6 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
+          index="01"
           eyebrow={t.projects.eyebrow}
           title={t.projects.title}
           description={t.projects.description}
         />
-      </div>
 
-      <div className="mx-auto max-w-6xl lg:px-12">
-        <PeekCarousel
-          items={featuredProjects}
-          keyOf={(p) => p.slug}
-          itemClassName="basis-[88%] sm:basis-1/2 xl:basis-1/3"
-          renderItem={(project) => <ProjectCard project={project} />}
-        />
+        <RevealGroup className="grid gap-5 md:grid-cols-2">
+          {featuredProjects.map((project, i) => (
+            <RevealItem key={project.slug} className="h-full">
+              <ProjectCard project={project} index={i} />
+            </RevealItem>
+          ))}
+        </RevealGroup>
       </div>
     </section>
   );

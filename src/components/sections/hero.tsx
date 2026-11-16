@@ -1,134 +1,190 @@
 "use client";
 
-import { ArrowRight, Download, Github } from "lucide-react";
+import { ArrowRight, Download, Github, Linkedin, MapPin } from "lucide-react";
 import { motion } from "motion/react";
 import Image from "next/image";
 
-import { Button } from "@/components/ui/button";
+import { AnimatedCounter } from "@/components/motion/animated-counter";
+import { CtaButton } from "@/components/ui/cta-button";
 import { site } from "@/data/site";
 import { useT } from "@/i18n/dictionary";
 import { useL } from "@/i18n/language-provider";
+import { scrollToSection } from "@/lib/scroll";
+import { cn } from "@/lib/utils";
 
-function scrollToSection(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const top = el.getBoundingClientRect().top + window.scrollY - 72;
-  window.scrollTo({ top, behavior: "smooth" });
+const ease = [0.22, 1, 0.36, 1] as const;
+
+function fadeUp(delay: number) {
+  return {
+    initial: { opacity: 0, y: 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.6, delay, ease },
+  };
+}
+
+/** Portrait façon « fiche » : photo nette, légende factuelle en dessous. */
+function Portrait() {
+  const t = useT();
+
+  return (
+    <motion.figure
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 0.15, ease }}
+      className="mx-auto w-full max-w-[22rem] rounded-[1.25rem] bg-card p-2 shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)] ring-1 ring-foreground/10 lg:mx-0 lg:ml-auto lg:max-w-[25rem]"
+    >
+      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-muted">
+        <Image
+          src={site.avatar}
+          alt={site.name}
+          fill
+          priority
+          sizes="(min-width: 1024px) 400px, 90vw"
+          className="object-cover object-top"
+        />
+      </div>
+      <figcaption className="flex items-center justify-between gap-3 px-2.5 pt-3 pb-1.5 text-xs">
+        <span className="flex items-center gap-1.5 text-muted-foreground">
+          <MapPin className="size-3.5" />
+          {site.location}
+        </span>
+        <span className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+          <span className="size-1.5 rounded-full bg-emerald-500" />
+          {t.hero.available}
+        </span>
+      </figcaption>
+    </motion.figure>
+  );
 }
 
 export function Hero() {
   const t = useT();
   const l = useL();
-  const role = l(site.role);
-  const roleParts = role.split(" & ");
+  const [roleHead, roleTail] = l(site.role).split(" & ");
 
   return (
     <section
       id="accueil"
-      className="relative overflow-hidden px-4 pt-32 pb-16 sm:px-6 sm:pt-40 sm:pb-24"
+      className="relative px-4 pt-32 pb-16 sm:px-6 sm:pt-40 lg:pb-24"
     >
+      {/* Fond : simple dégradé de surface, sans lueur décorative */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[36rem] bg-[radial-gradient(60%_50%_at_50%_0%,var(--color-primary)_0%,transparent_100%)] opacity-[0.07]"
+        className="absolute inset-x-0 top-0 -z-10 h-[38rem] bg-gradient-to-b from-muted/60 to-transparent"
       />
 
       <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col items-center gap-10 md:flex-row md:items-center md:gap-14">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="flex-1 space-y-6 text-center md:text-left"
-          >
-            <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
-              {t.hero.badge}
-            </span>
+        <div className="grid items-center gap-14 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
+          <div className="text-center lg:text-left">
+            <motion.p
+              {...fadeUp(0)}
+              className="font-mono text-xs tracking-widest text-muted-foreground uppercase"
+            >
+              {site.name}
+            </motion.p>
 
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
-              {roleParts[0]} &amp;{" "}
-              <span className="text-primary">{roleParts[1]}</span>
-            </h1>
+            <motion.h1
+              {...fadeUp(0.08)}
+              className="mt-5 text-5xl leading-[1.02] font-semibold text-balance sm:text-6xl lg:text-[4.25rem]"
+            >
+              {/* Tiret insécable : « Full-Stack » ne se coupe jamais en deux lignes */}
+              {roleHead.replaceAll("-", "\u2011")}{" "}
+              <span className="font-serif font-normal tracking-normal text-primary italic sm:block">
+                &amp; {roleTail}
+              </span>
+            </motion.h1>
 
-            <p className="mx-auto max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg md:mx-0">
+            <motion.p
+              {...fadeUp(0.16)}
+              className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0"
+            >
               {l(site.bio)}
-            </p>
+            </motion.p>
 
-            <div className="flex flex-col flex-wrap justify-center gap-3 pt-2 sm:flex-row md:justify-start">
-              <Button
+            <motion.div
+              {...fadeUp(0.24)}
+              className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start"
+            >
+              <CtaButton
                 size="lg"
+                className="w-full sm:w-auto"
                 onClick={() => scrollToSection("contact")}
-                className="group"
               >
                 {t.hero.ctaContact}
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </Button>
-              <Button
+                <ArrowRight className="transition-transform duration-300 group-hover/cta:translate-x-0.5" />
+              </CtaButton>
+              <CtaButton
                 size="lg"
-                variant="outline"
+                variant="glass"
+                className="w-full sm:w-auto"
                 nativeButton={false}
                 render={<a href={site.cvUrl} download={site.cvFilename} />}
               >
-                <Download className="size-4" />
+                <Download />
                 {t.hero.downloadCv}
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                nativeButton={false}
-                render={
-                  <a
-                    href={site.socials.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-              >
-                <Github className="size-4" />
-                GitHub
-              </Button>
-            </div>
-          </motion.div>
+              </CtaButton>
+              <div className="flex gap-2">
+                {[
+                  { href: site.socials.github, label: "GitHub", Icon: Github },
+                  {
+                    href: site.socials.linkedin,
+                    label: "LinkedIn",
+                    Icon: Linkedin,
+                  },
+                ].map(({ href, label, Icon }) => (
+                  <CtaButton
+                    key={label}
+                    size="icon"
+                    variant="ghost"
+                    className="size-12"
+                    aria-label={label}
+                    nativeButton={false}
+                    render={
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
+                  >
+                    <Icon />
+                  </CtaButton>
+                ))}
+              </div>
+            </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="relative shrink-0"
-          >
-            <div className="relative aspect-[2/3] w-64 overflow-hidden rounded-3xl ring-1 ring-border sm:w-80 md:w-96">
-              <Image
-                src={site.avatar}
-                alt={site.name}
-                fill
-                priority
-                sizes="(min-width: 768px) 384px, 256px"
-                className="object-cover object-top"
-              />
-            </div>
-          </motion.div>
+          <Portrait />
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-16 grid grid-cols-2 gap-3 sm:mt-20 sm:gap-4 lg:grid-cols-4"
+        {/* Chiffres clés */}
+        <motion.dl
+          {...fadeUp(0.35)}
+          className="mt-20 grid grid-cols-2 border-y border-foreground/10 lg:mt-24 lg:grid-cols-4"
         >
-          {site.stats.map((stat) => (
+          {site.stats.map((stat, i) => (
             <div
               key={stat.label.fr}
-              className="rounded-2xl px-4 py-5 text-center ring-1 ring-border sm:text-left"
+              className={cn(
+                "flex flex-col-reverse px-2 py-7 sm:px-6",
+                i % 2 === 1 && "border-l border-foreground/10",
+                i >= 2 && "border-t border-foreground/10 lg:border-t-0",
+                i >= 1 && "lg:border-l",
+              )}
             >
-              <div className="text-2xl font-semibold sm:text-3xl">
-                {stat.value}
-              </div>
-              <div className="mt-1 text-xs text-muted-foreground sm:text-sm">
+              <dt className="mt-2 text-xs text-muted-foreground sm:text-sm">
                 {l(stat.label)}
-              </div>
+              </dt>
+              <dd className="font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
+                <AnimatedCounter
+                  value={stat.value}
+                  from={Number(stat.value) > 1000 ? 2015 : 0}
+                  duration={1.2}
+                />
+              </dd>
             </div>
           ))}
-        </motion.div>
+        </motion.dl>
       </div>
     </section>
   );

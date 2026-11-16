@@ -1,8 +1,11 @@
 "use client";
 
-import { Award, ExternalLink, GraduationCap } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Award, BadgeCheck, GraduationCap, ShieldCheck } from "lucide-react";
+
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
+import { CtaButton } from "@/components/ui/cta-button";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { certifications } from "@/data/certifications";
 import { site } from "@/data/site";
 import { useT } from "@/i18n/dictionary";
@@ -13,93 +16,117 @@ export function Certifications() {
   const l = useL();
 
   return (
-    <section id="certifications" className="px-4 py-20 sm:px-6 sm:py-28">
-      <div className="mx-auto max-w-4xl">
+    <section
+      id="certifications"
+      className="relative px-4 py-24 sm:px-6 sm:py-32"
+    >
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-foreground/10 to-transparent"
+      />
+      <div className="mx-auto max-w-6xl">
         <SectionHeading
+          index="07"
           eyebrow={t.certifications.eyebrow}
           title={t.certifications.title}
           description={t.certifications.description}
         />
 
-        <div className="space-y-4">
-          {certifications.map((cert) => (
-            <div
-              key={cert.name}
-              className="flex flex-col items-start justify-between gap-4 rounded-2xl p-6 ring-1 ring-border sm:flex-row sm:items-center"
-            >
-              <div className="flex items-start gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Award className="size-5" />
-                </span>
-                <div>
-                  <div className="font-medium">{cert.name}</div>
-                  <div className="text-sm text-muted-foreground">
-                    {cert.org} · {cert.date}
+        <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+          {/* Certifications */}
+          <RevealGroup className="space-y-3">
+            {certifications.map((cert) => (
+              <RevealItem key={cert.name}>
+                <SpotlightCard className="flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+                    <Award className="size-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-heading text-base font-semibold sm:text-lg">
+                      {cert.name}
+                    </div>
+                    <div className="mt-0.5 font-mono text-xs text-muted-foreground">
+                      {cert.org} · {cert.date}
+                    </div>
                   </div>
-                </div>
-              </div>
-              {cert.url ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  nativeButton={false}
-                  render={
-                    <a
-                      href={cert.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    />
-                  }
-                >
-                  <ExternalLink className="size-3.5" />
-                  {t.certifications.verify}
-                </Button>
-              ) : (
-                <span className="rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                  {t.certifications.certified}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
+                  {cert.url ? (
+                    <CtaButton
+                      variant="glass"
+                      size="sm"
+                      className="self-start sm:self-center"
+                      nativeButton={false}
+                      render={
+                        <a
+                          href={cert.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        />
+                      }
+                    >
+                      <ShieldCheck />
+                      {t.certifications.verify}
+                    </CtaButton>
+                  ) : (
+                    <span className="inline-flex h-7 items-center gap-1.5 self-start rounded-full bg-emerald-500/10 px-3 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/25 ring-inset sm:self-center dark:text-emerald-300">
+                      <BadgeCheck className="size-3.5" />
+                      {t.certifications.certified}
+                    </span>
+                  )}
+                </SpotlightCard>
+              </RevealItem>
+            ))}
+          </RevealGroup>
 
-        <div className="mt-6 space-y-4 rounded-2xl bg-primary/5 p-6">
-          <div className="flex items-center gap-3">
-            <GraduationCap className="size-5 text-primary" />
-            <h3 className="font-semibold">
-              {t.certifications.academicEducation}
-            </h3>
-          </div>
-          {site.education.map((edu) => (
-            <div
-              key={edu.degree.fr}
-              className="flex flex-col items-start justify-between gap-2 border-t border-primary/10 pt-4 first:border-0 first:pt-0 sm:flex-row sm:items-center"
-            >
-              <div>
-                <p className="font-medium">{l(edu.degree)}</p>
-                <p className="text-sm text-muted-foreground">
-                  {edu.school} · {edu.period}
-                </p>
+          {/* Parcours académique — timeline */}
+          <Reveal delay={0.15} className="h-full">
+            <div className="relative h-full overflow-hidden rounded-2xl bg-gradient-to-b from-primary/[0.08] to-transparent p-6 ring-1 ring-primary/15 sm:p-8">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <GraduationCap className="size-5" />
+                </span>
+                <h3 className="text-lg font-semibold">
+                  {t.certifications.academicEducation}
+                </h3>
               </div>
-              {edu.verifyUrl && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  nativeButton={false}
-                  render={
-                    <a
-                      href={edu.verifyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    />
-                  }
-                >
-                  <ExternalLink className="size-3.5" />
-                  {t.certifications.verifyDiploma}
-                </Button>
-              )}
+
+              <ol className="relative mt-8 space-y-8 border-l border-primary/25 pl-6">
+                {site.education.map((edu) => (
+                  <li key={edu.degree.fr} className="relative">
+                    <span className="absolute top-1.5 -left-[1.95rem] flex size-3.5 items-center justify-center rounded-full bg-background ring-2 ring-primary">
+                      <span className="size-1.5 rounded-full bg-primary" />
+                    </span>
+                    <div className="font-mono text-xs text-primary">
+                      {edu.period}
+                    </div>
+                    <p className="mt-1.5 font-heading font-semibold">
+                      {l(edu.degree)}
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {edu.school}
+                    </p>
+                    {edu.verifyUrl && (
+                      <CtaButton
+                        variant="ghost"
+                        size="sm"
+                        className="-ml-3 mt-2 text-primary hover:text-primary"
+                        nativeButton={false}
+                        render={
+                          <a
+                            href={edu.verifyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          />
+                        }
+                      >
+                        <ShieldCheck />
+                        {t.certifications.verifyDiploma}
+                      </CtaButton>
+                    )}
+                  </li>
+                ))}
+              </ol>
             </div>
-          ))}
+          </Reveal>
         </div>
       </div>
     </section>

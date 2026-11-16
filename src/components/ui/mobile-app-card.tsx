@@ -1,18 +1,8 @@
 "use client";
 
-import { Github, Wrench } from "lucide-react";
+import { Github, Plus } from "lucide-react";
 import Image from "next/image";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Carousel,
   CarouselContent,
@@ -20,6 +10,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { CtaButton } from "@/components/ui/cta-button";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +20,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { PhoneFrame } from "@/components/ui/phone-frame";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
+import { StatusPill } from "@/components/ui/status-pill";
+import { TechTag } from "@/components/ui/tech-tag";
 import type { MobileApp } from "@/data/mobile-apps";
 import { useT } from "@/i18n/dictionary";
 import { useL } from "@/i18n/language-provider";
@@ -43,88 +37,91 @@ export function MobileAppCard({ app }: { app: MobileApp }) {
   const initials = initialsOf(app.name);
   const cover = app.screens?.[0];
   const statusLabel = t.mobileStatus[app.status];
+  const tone = app.status === "published" ? "live" : "dev";
 
   return (
     <Dialog>
-      <Card className="h-full items-center pt-6 text-center transition-shadow hover:shadow-lg hover:shadow-foreground/5">
-        <PhoneFrame cover={cover} alt={app.name} initials={initials} />
+      <SpotlightCard className="h-full p-3">
+        <div className="relative overflow-hidden rounded-xl bg-foreground/[0.03] px-6 pt-8 ring-1 ring-foreground/8">
+          <PhoneFrame
+            cover={cover}
+            alt={app.name}
+            initials={initials}
+            className="relative -mb-16 max-w-[200px] transition-transform duration-700 ease-out group-hover/spot:-translate-y-1.5"
+          />
+        </div>
 
-        <CardHeader className="items-center gap-2">
-          <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="flex flex-1 flex-col px-3 pt-6 pb-3">
+          <div className="flex items-center gap-2">
             {app.logo && (
-              <span className="flex size-6 items-center justify-center overflow-hidden rounded-full ring-1 ring-border">
+              <span className="flex size-7 items-center justify-center overflow-hidden rounded-lg ring-1 ring-foreground/10">
                 <Image
                   src={app.logo}
                   alt={`Logo ${app.name}`}
-                  width={24}
-                  height={24}
+                  width={28}
+                  height={28}
                   className="size-full object-cover"
                 />
               </span>
             )}
-            <Badge
-              variant="outline"
-              className="border-amber-600/30 text-amber-700 dark:text-amber-400"
-            >
-              <Wrench className="size-3" />
+            <h3 className="text-2xl font-semibold">{app.name}</h3>
+            <StatusPill tone={tone} className="ml-auto">
               {statusLabel}
-            </Badge>
+            </StatusPill>
           </div>
-          <CardTitle className="text-lg">{app.name}</CardTitle>
-          <CardDescription>{l(app.tagline)}</CardDescription>
-        </CardHeader>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {l(app.tagline)}
+          </p>
 
-        <CardContent>
-          <div className="flex flex-wrap justify-center gap-1.5">
+          <div className="mt-5 flex flex-wrap gap-1.5">
             {app.tech.map((tech) => (
-              <Badge
-                key={tech}
-                variant="outline"
-                className="text-muted-foreground"
-              >
-                {tech}
-              </Badge>
+              <TechTag key={tech} label={tech} />
             ))}
           </div>
-        </CardContent>
 
-        <CardFooter className="gap-2">
-          {app.repoUrl && (
-            <Button
-              size="sm"
-              variant="outline"
-              nativeButton={false}
+          <div className="mt-auto flex items-center gap-2 pt-7">
+            <DialogTrigger
               render={
-                <a
-                  href={app.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
+                <CtaButton size="sm">
+                  <Plus className="transition-transform duration-300 group-hover/cta:rotate-90" />
+                  {t.mobile.details}
+                </CtaButton>
               }
-            >
-              <Github className="size-3.5" />
-              {t.mobile.code}
-            </Button>
-          )}
-          <DialogTrigger
-            render={<Button size="sm">{t.mobile.details}</Button>}
-          />
-        </CardFooter>
-      </Card>
-
-      <DialogContent className="max-w-lg sm:max-w-xl">
-        <DialogHeader>
-          <div className="mb-1 flex flex-wrap items-center gap-2">
-            <Badge
-              variant="outline"
-              className="border-amber-600/30 text-amber-700 dark:text-amber-400"
-            >
-              <Wrench className="size-3" />
-              {statusLabel} — {t.mobile.notOnStoresSuffix}
-            </Badge>
+            />
+            {app.repoUrl && (
+              <CtaButton
+                size="sm"
+                variant="glass"
+                nativeButton={false}
+                render={
+                  <a
+                    href={app.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
+                <Github />
+                {t.mobile.code}
+              </CtaButton>
+            )}
           </div>
-          <DialogTitle className="text-xl">{app.name}</DialogTitle>
-          <DialogDescription>{l(app.description)}</DialogDescription>
+        </div>
+      </SpotlightCard>
+
+      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <StatusPill tone={tone}>
+              {statusLabel} — {t.mobile.notOnStoresSuffix}
+            </StatusPill>
+          </div>
+          <DialogTitle className="font-heading text-2xl">
+            {app.name}
+          </DialogTitle>
+          <DialogDescription className="leading-relaxed">
+            {l(app.description)}
+          </DialogDescription>
         </DialogHeader>
 
         {app.screens && app.screens.length > 0 && (
@@ -132,7 +129,7 @@ export function MobileAppCard({ app }: { app: MobileApp }) {
             <CarouselContent>
               {app.screens.map((src) => (
                 <CarouselItem key={src} className="basis-1/2 sm:basis-1/3">
-                  <div className="overflow-hidden rounded-xl ring-1 ring-border">
+                  <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
                     <Image
                       src={src}
                       alt={app.name}
@@ -155,20 +152,14 @@ export function MobileAppCard({ app }: { app: MobileApp }) {
 
         <div className="flex flex-wrap gap-1.5">
           {app.tech.map((tech) => (
-            <Badge
-              key={tech}
-              variant="outline"
-              className="text-muted-foreground"
-            >
-              {tech}
-            </Badge>
+            <TechTag key={tech} label={tech} />
           ))}
         </div>
 
         {app.repoUrl && (
           <div className="flex gap-2 pt-2">
-            <Button
-              variant="outline"
+            <CtaButton
+              variant="glass"
               className="flex-1"
               nativeButton={false}
               render={
@@ -179,9 +170,9 @@ export function MobileAppCard({ app }: { app: MobileApp }) {
                 />
               }
             >
-              <Github className="size-4" />
+              <Github />
               {t.mobile.viewSourceCode}
-            </Button>
+            </CtaButton>
           </div>
         )}
       </DialogContent>

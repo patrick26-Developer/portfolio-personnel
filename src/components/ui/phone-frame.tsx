@@ -13,7 +13,7 @@ interface PhoneFrameProps {
 }
 
 /**
- * Mockup de téléphone (encoche + châssis) pour les captures d'application mobile.
+ * Mockup de téléphone (Dynamic Island + châssis) pour les captures d'application mobile.
  * Affiche un placeholder de marque tant qu'aucune capture n'est fournie.
  */
 export function PhoneFrame({
@@ -27,12 +27,12 @@ export function PhoneFrame({
   return (
     <div
       className={cn(
-        "relative mx-auto aspect-[9/19] w-full max-w-[220px] overflow-hidden rounded-[2rem] bg-card p-2 ring-1 ring-foreground/10",
+        "relative mx-auto aspect-[9/19] w-full max-w-[220px] rounded-[2.4rem] bg-gradient-to-b from-neutral-700 to-neutral-900 p-[7px] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)] ring-1 ring-white/10",
         className,
       )}
     >
-      <div className="absolute top-2 left-1/2 z-10 h-4 w-20 -translate-x-1/2 rounded-full bg-background" />
-      <div className="relative h-full w-full overflow-hidden rounded-[1.5rem] bg-muted">
+      <div className="absolute top-[14px] left-1/2 z-10 h-[18px] w-[72px] -translate-x-1/2 rounded-full bg-black" />
+      <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-muted">
         {cover ? (
           <Image
             src={cover}

@@ -4,12 +4,12 @@ import { Certifications } from "@/components/sections/certifications";
 import { Contact } from "@/components/sections/contact";
 import { Courses } from "@/components/sections/courses";
 import { DataScience } from "@/components/sections/data-science";
-import { DesktopApps } from "@/components/sections/desktop-apps";
 import { FeaturedProjects } from "@/components/sections/featured-projects";
 import { GithubHighlights } from "@/components/sections/github-highlights";
 import { Hero } from "@/components/sections/hero";
-import { MobileApps } from "@/components/sections/mobile-apps";
+import { NativeApps } from "@/components/sections/native-apps";
 import { Skills } from "@/components/sections/skills";
+import { TechMarquee } from "@/components/sections/tech-marquee";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
 
 export default function Home() {
@@ -18,9 +18,9 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <TechMarquee />
         <FeaturedProjects />
-        <MobileApps />
-        <DesktopApps />
+        <NativeApps />
         <GithubHighlights />
         <DataScience />
         <Skills />

@@ -1,18 +1,9 @@
 "use client";
 
-import { Clock, ExternalLink, Github, Layers } from "lucide-react";
+import { ArrowUpRight, Clock, Github, Layers, Plus } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { BrowserFrame } from "@/components/ui/browser-frame";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CtaButton } from "@/components/ui/cta-button";
 import {
   Dialog,
   DialogContent,
@@ -21,6 +12,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
+import { StatusPill } from "@/components/ui/status-pill";
+import { TechTag } from "@/components/ui/tech-tag";
 import type { Course } from "@/data/courses";
 import { useT } from "@/i18n/dictionary";
 import { useL } from "@/i18n/language-provider";
@@ -36,10 +30,11 @@ export function CourseCard({ course }: { course: Course }) {
   const initials = initialsOf(course.language);
   const isAvailable = course.status === "available";
   const primaryUrl = course.siteUrl ?? course.repoUrl;
+  const tone = isAvailable ? "live" : "soon";
 
   return (
     <Dialog>
-      <Card className="h-full pt-0 transition-shadow hover:shadow-lg hover:shadow-foreground/5">
+      <SpotlightCard className="h-full p-3">
         <BrowserFrame
           url={primaryUrl ?? course.language}
           cover={course.cover}
@@ -47,138 +42,94 @@ export function CourseCard({ course }: { course: Course }) {
           initials={initials}
         />
 
-        <CardHeader className="mt-2 gap-2 px-5">
+        <div className="flex flex-1 flex-col px-3 pt-6 pb-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{course.language}</Badge>
-            {course.framework && (
-              <Badge variant="secondary">{course.framework}</Badge>
-            )}
-            <Badge
-              variant="outline"
-              className={
-                isAvailable
-                  ? "border-emerald-600/30 text-emerald-700 dark:text-emerald-400"
-                  : "border-amber-600/30 text-amber-700 dark:text-amber-400"
-              }
-            >
-              <span
-                className={
-                  isAvailable
-                    ? "mr-1 size-1.5 rounded-full bg-emerald-500"
-                    : "mr-1 size-1.5 rounded-full bg-amber-500"
-                }
-              />
+            <span className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+              {course.language}
+              {course.framework ? ` · ${course.framework}` : ""}
+            </span>
+            <StatusPill tone={tone} className="ml-auto">
               {t.courseStatus[course.status]}
-            </Badge>
-            {course.curriculum && (
-              <Badge
-                variant="outline"
-                className="ml-auto text-muted-foreground"
-              >
-                <Layers className="size-3" />
-                {l(course.curriculum)}
-              </Badge>
-            )}
+            </StatusPill>
           </div>
-          <CardTitle className="text-lg">{title}</CardTitle>
-          <CardDescription>{l(course.tagline)}</CardDescription>
-        </CardHeader>
+          <h3 className="mt-4 text-xl font-semibold">{title}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {l(course.tagline)}
+          </p>
 
-        <CardContent className="px-5">
-          <div className="flex flex-wrap gap-1.5">
-            {course.tech.slice(0, 5).map((tech) => (
-              <Badge
-                key={tech}
-                variant="outline"
-                className="text-muted-foreground"
-              >
-                {tech}
-              </Badge>
-            ))}
-            {course.tech.length > 5 && (
-              <Badge variant="outline" className="text-muted-foreground">
-                +{course.tech.length - 5}
-              </Badge>
-            )}
-          </div>
-        </CardContent>
-
-        <CardFooter className="gap-2 px-5">
-          {isAvailable && primaryUrl ? (
-            <Button
-              size="sm"
-              className="flex-1"
-              nativeButton={false}
-              render={
-                <a
-                  href={primaryUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              {course.siteUrl ? (
-                <>
-                  {t.courses.viewCourse}
-                  <ExternalLink className="size-3.5" />
-                </>
-              ) : (
-                <>
-                  <Github className="size-3.5" />
-                  {t.courses.viewCourse}
-                </>
-              )}
-            </Button>
-          ) : (
-            <Button size="sm" className="flex-1" disabled>
-              <Clock className="size-3.5" />
-              {t.courseStatus.upcoming}
-            </Button>
+          {course.curriculum && (
+            <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+              <Layers className="size-3.5 text-primary" />
+              {l(course.curriculum)}
+            </div>
           )}
-          <DialogTrigger
-            render={
-              <Button variant="outline" size="sm">
-                {t.courses.details}
-              </Button>
-            }
-          />
-        </CardFooter>
-      </Card>
 
-      <DialogContent className="max-w-lg sm:max-w-xl">
-        <DialogHeader>
-          <div className="mb-1 flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{course.language}</Badge>
-            {course.framework && (
-              <Badge variant="secondary">{course.framework}</Badge>
+          <div className="mt-5 flex flex-wrap gap-1.5">
+            {course.tech.slice(0, 4).map((tech) => (
+              <TechTag key={tech} label={tech} />
+            ))}
+            {course.tech.length > 4 && (
+              <TechTag label={`+${course.tech.length - 4}`} withIcon={false} />
             )}
-            <Badge
-              variant="outline"
-              className={
-                isAvailable
-                  ? "border-emerald-600/30 text-emerald-700 dark:text-emerald-400"
-                  : "border-amber-600/30 text-amber-700 dark:text-amber-400"
-              }
-            >
-              <span
-                className={
-                  isAvailable
-                    ? "mr-1 size-1.5 rounded-full bg-emerald-500"
-                    : "mr-1 size-1.5 rounded-full bg-amber-500"
-                }
-              />
-              {t.courseStatus[course.status]}
-            </Badge>
           </div>
-          <DialogTitle className="text-xl">{title}</DialogTitle>
-          <DialogDescription>{l(course.description)}</DialogDescription>
+
+          <div className="mt-auto flex items-center gap-2 pt-7">
+            {isAvailable && primaryUrl ? (
+              <CtaButton
+                size="sm"
+                nativeButton={false}
+                render={
+                  <a
+                    href={primaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
+                {!course.siteUrl && <Github />}
+                {t.courses.viewCourse}
+                {course.siteUrl && (
+                  <ArrowUpRight className="transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
+                )}
+              </CtaButton>
+            ) : (
+              <CtaButton size="sm" variant="glass" disabled>
+                <Clock />
+                {t.courseStatus.upcoming}
+              </CtaButton>
+            )}
+            <DialogTrigger
+              render={
+                <CtaButton variant="glass" size="sm">
+                  <Plus className="transition-transform duration-300 group-hover/cta:rotate-90" />
+                  {t.courses.details}
+                </CtaButton>
+              }
+            />
+          </div>
+        </div>
+      </SpotlightCard>
+
+      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto sm:max-w-xl">
+        <DialogHeader>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+              {course.language}
+              {course.framework ? ` · ${course.framework}` : ""}
+            </span>
+            <StatusPill tone={tone}>{t.courseStatus[course.status]}</StatusPill>
+          </div>
+          <DialogTitle className="font-heading text-2xl">{title}</DialogTitle>
+          <DialogDescription className="leading-relaxed">
+            {l(course.description)}
+          </DialogDescription>
         </DialogHeader>
 
         {course.highlights && course.highlights.length > 0 && (
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
+          <ul className="space-y-2 rounded-xl bg-foreground/[0.03] p-4 text-sm text-muted-foreground ring-1 ring-foreground/8">
             {course.highlights.map((h) => (
-              <li key={h.fr} className="flex gap-2">
-                <span className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
+              <li key={h.fr} className="flex gap-2.5">
+                <span className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-primary" />
                 {l(h)}
               </li>
             ))}
@@ -187,20 +138,14 @@ export function CourseCard({ course }: { course: Course }) {
 
         <div className="flex flex-wrap gap-1.5">
           {course.tech.map((tech) => (
-            <Badge
-              key={tech}
-              variant="outline"
-              className="text-muted-foreground"
-            >
-              {tech}
-            </Badge>
+            <TechTag key={tech} label={tech} />
           ))}
         </div>
 
         {(course.siteUrl || course.repoUrl) && (
           <div className="flex gap-2 pt-2">
             {course.siteUrl && (
-              <Button
+              <CtaButton
                 className="flex-1"
                 nativeButton={false}
                 render={
@@ -212,12 +157,13 @@ export function CourseCard({ course }: { course: Course }) {
                 }
               >
                 {t.courses.viewCourse}
-                <ExternalLink className="size-4" />
-              </Button>
+                <ArrowUpRight />
+              </CtaButton>
             )}
             {course.repoUrl && (
-              <Button
-                variant="outline"
+              <CtaButton
+                variant="glass"
+                className={course.siteUrl ? undefined : "flex-1"}
                 nativeButton={false}
                 render={
                   <a
@@ -227,9 +173,9 @@ export function CourseCard({ course }: { course: Course }) {
                   />
                 }
               >
-                <Github className="size-4" />
+                <Github />
                 {t.courses.viewSourceCode}
-              </Button>
+              </CtaButton>
             )}
           </div>
         )}

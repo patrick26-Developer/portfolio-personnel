@@ -30,36 +30,36 @@ export function WindowFrame({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-t-xl bg-card ring-1 ring-foreground/10",
+        "overflow-hidden rounded-xl bg-background ring-1 ring-foreground/10",
         className,
       )}
     >
-      <div className="flex items-center gap-3 border-b border-border/60 bg-muted/40 px-3 py-2">
+      <div className="flex items-center gap-3 border-b border-foreground/8 bg-foreground/[0.03] px-3 py-2">
         <div className="flex gap-1.5">
-          <span className="size-2.5 rounded-full bg-foreground/15" />
-          <span className="size-2.5 rounded-full bg-foreground/15" />
-          <span className="size-2.5 rounded-full bg-foreground/15" />
+          <span className="size-2.5 rounded-full bg-[#ff5f57]/80" />
+          <span className="size-2.5 rounded-full bg-[#febc2e]/80" />
+          <span className="size-2.5 rounded-full bg-[#28c840]/80" />
         </div>
-        <span className="min-w-0 flex-1 truncate text-center text-xs font-medium text-muted-foreground">
+        <span className="min-w-0 flex-1 truncate pr-12 text-center font-mono text-[11px] text-muted-foreground">
           {title}
         </span>
       </div>
 
-      <div className="relative aspect-video w-full overflow-hidden bg-muted">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
         {cover ? (
           <Image
             src={cover}
             alt={alt}
             fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 88vw"
-            className="object-cover object-top"
+            sizes="(min-width: 1024px) 560px, (min-width: 640px) 50vw, 92vw"
+            className="object-cover object-top transition-transform duration-700 ease-out group-hover/spot:scale-[1.02]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-primary/10 via-transparent to-transparent">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-lg font-semibold text-primary">
+          <div className="bg-dots flex h-full w-full flex-col items-center justify-center gap-3">
+            <span className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 font-heading text-xl font-semibold text-primary ring-1 ring-primary/20">
               {initials}
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="font-mono text-[11px] text-muted-foreground">
               {t.common.capturePending}
             </span>
           </div>
