@@ -13,7 +13,7 @@ const education: EducationEntry[] = [
       fr: "Licence en Développement Informatique",
       en: "Bachelor's Degree in Computer Science Development",
     },
-    school: "Institut International Polytechnique Commerce et Juridique",
+    school: "Institut International Polytechnique et Commerce (2i)",
     period: "2023 – 2024",
     verifyUrl:
       "https://2i-security.com/verification/verify/e4f25932-6b41-42b4-8e0e-ecb1e87d605b",
@@ -47,8 +47,14 @@ const navItems = [
   },
   { id: "data-science" },
   { id: "competences" },
-  { id: "certifications" },
-  { id: "formations" },
+  {
+    id: "parcours",
+    children: [
+      { id: "certifications" },
+      { id: "diplomes" },
+      { id: "formations" },
+    ],
+  },
   { id: "contact" },
 ] as const;
 

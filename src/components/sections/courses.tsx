@@ -17,7 +17,7 @@ export function Courses() {
       />
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          index="08"
+          index="09"
           eyebrow={t.courses.eyebrow}
           title={t.courses.title}
           description={t.courses.description}

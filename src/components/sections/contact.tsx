@@ -41,7 +41,7 @@ export function Contact() {
           <div className="rounded-[1.75rem] bg-card ring-1 ring-foreground/10">
             <div className="relative isolate overflow-hidden rounded-[1.75rem] px-6 py-16 text-center sm:px-12 sm:py-24">
               <div className="mb-6 flex items-center justify-center gap-3 font-mono text-xs tracking-widest text-muted-foreground uppercase">
-                <span className="text-primary">09</span>
+                <span className="text-primary">10</span>
                 <span className="h-px w-8 bg-gradient-to-r from-primary/70 to-transparent" />
                 <span>{t.contact.eyebrow}</span>
               </div>

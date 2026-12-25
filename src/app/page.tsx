@@ -4,6 +4,7 @@ import { Certifications } from "@/components/sections/certifications";
 import { Contact } from "@/components/sections/contact";
 import { Courses } from "@/components/sections/courses";
 import { DataScience } from "@/components/sections/data-science";
+import { Diplomas } from "@/components/sections/diplomas";
 import { FeaturedProjects } from "@/components/sections/featured-projects";
 import { GithubHighlights } from "@/components/sections/github-highlights";
 import { Hero } from "@/components/sections/hero";
@@ -25,6 +26,7 @@ export default function Home() {
         <DataScience />
         <Skills />
         <Certifications />
+        <Diplomas />
         <Courses />
         <Contact />
       </main>

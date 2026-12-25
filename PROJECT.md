@@ -12,7 +12,7 @@ Portfolio crédible, professionnel, orienté recruteurs : vrais projets (pas de 
 - **Palettes** (nov. 2026) : 5 palettes au choix du visiteur via le sélecteur de la navbar — **Marine (défaut, accordée au costume de la photo)**, Braise, Forêt, Bordeaux, Graphite. Implémentation : attribut `data-palette` sur `<html>` (`providers/palette-provider.tsx`, script anti-flash `beforeInteractive`, persistance `localStorage` `portfolio-palette`), variables dans `globals.css` (`html:not(.dark)[data-palette=…]` / `html.dark[data-palette=…]`, neutres teintés via `--nh`). Pour ajouter une palette : `PALETTES` + `PALETTE_SWATCHES` + 2 blocs CSS + libellés `t.palette.names`. Thème sombre par défaut. Statuts : émeraude = en ligne, bleu ciel = en développement.
 - **Sobriété (demande explicite : « pas trop IA », professionnel et crédible)** : pas de lueurs floues, pas d'animation en boucle (reflet de bouton uniquement au survol), pas de pastilles flottantes, d'inclinaison 3D, de grain, de bordure animée ni de texte en dégradé. Animations limitées à des apparitions courtes (fondu + 16px) et des survols discrets. Ne pas réintroduire ces effets.
 - **Typographie** (auto-hébergée via Fontsource + `next/font/local`, aucune requête Google Fonts) : Bricolage Grotesque (titres), Plus Jakarta Sans (texte), Instrument Serif italique (dernier mot des titres ; couleur d'accent uniquement dans le hero), JetBrains Mono (eyebrows, index, tags). Les variables de police sont posées sur `<html>` (sinon `font-sans` sur `html` tombe en serif).
-- **Composants design** : `ui/cta-button` (shimmer/solid/glass/ghost — à utiliser pour tout nouveau bouton), `ui/spotlight-card` (carte de base sobre, bordure renforcée au survol), `ui/marquee`, `ui/status-pill`, `ui/tech-tag`, `motion/reveal` (Reveal/RevealGroup/RevealItem), `motion/animated-counter`. Sections numérotées 01→09 via `SectionHeading index`.
+- **Composants design** : `ui/cta-button` (shimmer/solid/glass/ghost — à utiliser pour tout nouveau bouton), `ui/spotlight-card` (carte de base sobre, bordure renforcée au survol), `ui/marquee`, `ui/status-pill`, `ui/tech-tag`, `ui/diploma-viewer` (lecteur de documents PDF), `motion/reveal` (Reveal/RevealGroup/RevealItem), `motion/animated-counter`. Sections numérotées 01→10 via `SectionHeading index`.
 - **Photo de profil** : `public/photo-du-portefolio.png` partout (plus `patrick.jpg`).
 - **Visuels projets** : dossier `public/gallery/<slug>/` par projet. Tant qu'une capture réelle n'est pas déposée par l'utilisateur, afficher un placeholder stylé (mockup navigateur + accent), jamais une image cassée ni un stock photo Unsplash.
 - **Composants UI** générés/gérés via `shadcn/ui` (CLI `npx shadcn@latest add ...`) plutôt qu'écrits à la main quand un composant équivalent existe dans le registre — cohérent avec la demande de composants type 21st.dev.
@@ -49,7 +49,9 @@ Portfolio crédible, professionnel, orienté recruteurs : vrais projets (pas de 
 3. Python Development & Data Science — Akieni Académie — 2023-2024
 
 ### Formation (corrigé via CV Canva réels — voir §6)
-- Licence en Développement Informatique — Institut International Polytechnique Commerce et Juridique — **2023-2024** (et non 2021-2024) — [lien de vérification officiel](https://2i-security.com/verification/verify/e4f25932-6b41-42b4-8e0e-ecb1e87d605b)
+- Licence Professionnelle en Développement Informatique (Génie Informatique, parcours Développement Informatique, Mention Bien) — Institut International Polytechnique et Commerce (2i) — **2023-2024** (et non 2021-2024)
+  - Diplôme n° `2I-2026-DIP-991DF032A61136EF` — [fiche de vérification officielle 2i](https://2i-security.com/verification/verify/ac90041a-e1ef-4926-bceb-a336f0d7cc3c) (voir §8)
+  - Attestation de réussite n° `2I-2025-ATR-8F745FB71B1BB28F` — [rapport certifié valide](https://2i-security.com/verification/verify/e4f25932-6b41-42b4-8e0e-ecb1e87d605b)
 - Baccalauréat Scientifique (série C) — École privée ALCAR, Pointe-Noire — 2019-2020
 
 ### Contact
@@ -109,16 +111,17 @@ src/
   app/            layout.tsx (metadata + ThemeProvider next-themes + LanguageProvider), page.tsx (composition, Server Component), globals.css
   components/
     layout/       navbar, footer
-    sections/     hero, featured-projects (carousel → "use client" obligatoire), mobile-apps, desktop-apps, github-highlights, data-science, skills, certifications, contact
+    sections/     hero, featured-projects (carousel → "use client" obligatoire), mobile-apps, desktop-apps, github-highlights, data-science, skills, certifications, diplomas, courses, contact
     ui/           shadcn (style "base-nova", primitives @base-ui/react — PAS radix) + custom : browser-frame, window-frame, phone-frame,
                   project-card, mobile-app-card, desktop-app-card,
                   peek-carousel (carousel "peek" avec autoplay fait main, pas de dépendance embla-carousel-autoplay),
-                  section-heading, scroll-to-top, theme-toggle, language-toggle
-  data/           site.ts, projects.ts, mobile-apps.ts, desktop-apps.ts, certifications.ts, skills.ts
+                  section-heading, scroll-to-top, theme-toggle, language-toggle, diploma-viewer
+  data/           site.ts, projects.ts, mobile-apps.ts, desktop-apps.ts, certifications.ts, diplomas.ts, courses.ts, skills.ts
   i18n/           types.ts (Localized, Lang), language-provider.tsx (contexte FR/EN + hooks), dictionary.ts (chaînes UI FR/EN)
-  lib/            utils.ts (cn helper, généré par shadcn)
+  lib/            utils.ts (cn helper, généré par shadcn), format.ts (formatage tailles de fichiers), tech-icons.tsx, scroll.ts
 public/
   gallery/app-web/<slug>/, gallery/app-mobile/<Slug>/  (voir §7 pour la convention réelle)
+  diplomes/       PDF officiels (noms ASCII propres) + apercus/*.webp (pages redressées pour le lecteur, voir §8)
 ```
 
 **Décisions techniques notables :**
@@ -137,6 +140,11 @@ public/
 - Les noms de technos (`skills.ts` `items`, tags `tech[]` des projets) restent des `string[]` non traduits (identiques FR/EN : Next.js, Docker, PostgreSQL...) sauf les libellés descriptifs (ex. catégorie Data Science → `{ fr; en }`) via un type `(string | Localized)[]` — évite de dupliquer des noms propres dans le dictionnaire.
 - Catégories de projet (`Fintech`, `Mobilité`...) et statuts (`En production`, `En développement`...) sont stockés comme des *clés* stables (`category: "fintech"`, `status: "production"`) dans `data/*.ts`, traduits à l'affichage via `dictionary.ts` (`t.categories`, `t.projectStatus`, `t.mobileStatus`) — évite de dupliquer ces libellés courts dans chaque entrée de données.
 - Section **Applications Desktop** (`sections/desktop-apps.tsx`, `data/desktop-apps.ts`, `ui/window-frame.tsx`, `ui/desktop-app-card.tsx`) : même pattern que Mobile (statut développement/publiée, mockup dédié — fenêtre OS avec barre de titre, sans barre d'adresse). `desktopApps` est vide tant que l'utilisateur n'a pas fourni de projet réel (zéro contenu inventé, cf. §2) : la section affiche un état "Bientôt disponible" plutôt qu'un projet fictif ou une grille vide.
+- **Navigation regroupée** : `navItems` range `Certifications`, `Diplômes` et `Formations` sous le groupe `parcours` ("Parcours" / "Credentials") — ajouter Diplômes en pilule directe faisait déborder la navbar à 1024 px (vérifié). `flattenSectionIds` gère les enfants pour l'IntersectionObserver de la pilule active.
+- **Numérotation des sections** : 01 Projets, 02 Mobile, 03 Desktop, 04 GitHub, 05 Data Science, 06 Compétences, 07 Certifications, **08 Diplômes**, 09 Formations, 10 Contact.
+- **Diplômes** (`sections/diplomas.tsx`, `data/diplomas.ts`, `ui/diploma-viewer.tsx`, `lib/format.ts`) : section dédiée après Certifications. Affiche l'aperçu réel du diplôme (page 1), les faits vérifiés du document, la vérification officielle 2i et deux tuiles de téléchargement (diplôme original + copie légalisée). Le lecteur (`Dialog` base-ui + focus trap/Escape) affiche les pages en images WebP redressées (fiables sur tous les navigateurs, y compris mobile), se navigue aux flèches clavier/boutons, et propose "Ouvrir le PDF", "Télécharger le PDF" (attribut `download` avec nom de fichier propre) + lien de vérification. Toutes les chaînes UI sont dans `dictionary.ts` (`diplomas.*`), les contenus dans `Localized`.
+- **Sources des diplômes** : l'utilisateur a déposé les 2 PDF dans `public/Diplômes/` (dossier conservé intact, non suivi par git). Copies exactes en noms ASCII dans `public/diplomes/` (servies par le site) + aperçus `public/diplomes/apercus/*.webp` générés depuis les PDF (page 1 colorée du diplôme original ; copie légalisée redressée à 90° car le document Word d'origine contient les scans couchés). Ne pas modifier les PDF officiels.
+- **Vérification 2i** : le lien fourni par l'utilisateur (`ac90041a…`, diplôme `2I-2026-DIP-991DF032A61136EF`) est la fiche du diplôme au registre 2i ; au 25/12/2026 la page affiche "Document en attente de validation" en tête tout en marquant le document "certifié et enregistré" (incohérence côté 2i). L'UI reste factuelle ("Vérification officielle 2i", "Vérifier sur 2i") et ne prétend pas "certifié valide" ; l'ancien lien (`e4f25932…`) pointe vers l'attestation de réussite, elle "certifiée valide", conservé dans la timeline Certifications. À revérifier si 2i valide la fiche.
 
 ## 5. Suivi d'avancement
 
@@ -155,6 +163,7 @@ public/
 - [x] Sélecteur de langue FR/EN (`i18n/`) : tout le contenu affiché (UI + data) traduit, métadonnées SSR restent en FR
 - [x] Section **Applications Desktop** ajoutée (structure + état "Bientôt disponible") — en attente des projets réels (captures, nom, description) que l'utilisateur doit fournir
 - [x] Premier projet Desktop intégré : **DevDesk** (`data/desktop-apps.ts`), captures + icône réelles dans `public/gallery/desktop/DevDesk/`
+- [x] Section **Diplômes** : diplôme original + copie légalisée (aperçus, lecteur modal, téléchargement, vérification 2i, FR/EN, nav regroupée sous Parcours, responsive desktop/mobile testé)
 
 ---
-*Dernière mise à jour : premier projet Desktop réel ajouté (DevDesk — boîte à outils développeur Electron/React/TypeScript), avec icône recadrée et captures filtrées (bureau Windows complet et identifiants de test exclus, cf. §7) ; suite du travail = prochaines captures BANKI/TravelHub, et tout nouveau projet desktop/mobile/web que l'utilisateur partage, en suivant la convention du §7.*
+*Dernière mise à jour : section Diplômes ajoutée (diplôme Licence Professionnelle 2023-2024 vérifié via 2i, PDF original + copie légalisée téléchargeables et consultables dans un lecteur intégré, voir §4 et §8) ; suite du travail = prochaines captures BANKI/TravelHub, et tout nouveau projet desktop/mobile/web que l'utilisateur partage, en suivant la convention du §7.*
